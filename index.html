@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>찰리의초콜릿공장</title>
+  <meta name="description" content="판초콜릿, 트러플, 견과초콜릿, 핫초코를 파는 찰리의초콜릿공장입니다.">
+  <meta name="theme-color" content="#17452F">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-action="skip">본문으로 건너뛰기</a>
+
+  <!-- ===== 머리말: 로고, 검색, 회원 메뉴, 장바구니 ===== -->
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <a class="logo" href="#/">
+        <img src="img/logo.svg" alt="" width="30" height="30">
+        <span>찰리의초콜릿공장</span>
+      </a>
+
+      <form class="search" id="search-form" role="search">
+        <label class="sr-only" for="search-input">초콜릿 검색</label>
+        <input id="search-input" type="search" placeholder="초콜릿 이름으로 검색" autocomplete="off" maxlength="40">
+        <button type="submit">검색</button>
+      </form>
+
+      <!-- 로그인 상태에 따라 script.js 가 채웁니다 -->
+      <div class="account" id="account-menu"></div>
+    </div>
+
+    <!-- ===== 분류 메뉴 (CATEGORIES 배열로 만듭니다) ===== -->
+    <nav class="site-nav" aria-label="상품 분류">
+      <ul class="wrap" id="nav-list"></ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ===== 첫 화면 ===== -->
+    <section data-view="home" hidden>
+      <h1 class="sr-only">찰리의초콜릿공장</h1>
+
+      <div class="hero" id="hero" role="region" aria-roledescription="슬라이드" aria-label="초콜릿 소개">
+        <div class="slides" id="slides"></div>
+        <div class="slide-control">
+          <div class="slide-dots wrap" id="slide-dots"></div>
+        </div>
+      </div>
+
+      <div class="wrap block">
+        <div class="block-head">
+          <h2>공장에서 만드는 초콜릿</h2>
+          <a class="text-link" href="#/products">모두 보기</a>
+        </div>
+        <ul class="product-grid" id="home-products"></ul>
+      </div>
+
+      <div class="member-band">
+        <div class="wrap block">
+          <h2>많이 살수록 적립이 커집니다</h2>
+          <p class="lead">가입하면 <strong id="signup-point"></strong>를 바로 드려요. 그다음부터는 결제 금액이 쌓일 때마다 등급이 오릅니다.</p>
+          <ol class="grade-bar" id="home-grades"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 상품 목록 · 검색 · 분류 필터 ===== -->
+    <section class="wrap page" data-view="products" hidden>
+      <h1 id="products-title" tabindex="-1">초콜릿</h1>
+      <div class="list-tools">
+        <div class="filters" id="category-filters" role="group" aria-label="분류 필터"></div>
+        <label class="sort">정렬
+          <select id="sort-select">
+            <option value="default">기본</option>
+            <option value="low">낮은 가격</option>
+            <option value="high">높은 가격</option>
+            <option value="name">이름</option>
+          </select>
+        </label>
+      </div>
+      <p class="result-count" id="result-count" role="status"></p>
+      <ul class="product-grid" id="product-list"></ul>
+      <div class="empty" id="product-empty" hidden></div>
+    </section>
+
+    <!-- ===== 상품 상세 ===== -->
+    <section class="wrap page" data-view="product" hidden>
+      <div id="product-detail"></div>
+    </section>
+
+    <!-- ===== 장바구니 ===== -->
+    <section class="wrap page" data-view="cart" hidden>
+      <h1 tabindex="-1">장바구니</h1>
+      <div id="cart-content"></div>
+    </section>
+
+    <!-- ===== 체험 결제 ===== -->
+    <section class="wrap page" data-view="checkout" hidden>
+      <h1 tabindex="-1">체험 결제</h1>
+      <p class="notice">연습용 결제입니다. 돈이 빠져나가지 않고 주문 내역만 남습니다.</p>
+      <form class="split" id="checkout-form" novalidate>
+        <div class="split-main">
+          <fieldset>
+            <legend>받는 사람</legend>
+            <div class="field">
+              <label for="receiver-name">이름</label>
+              <input id="receiver-name" name="receiver" autocomplete="name" maxlength="30">
+              <p class="error" data-error="receiver"></p>
+            </div>
+            <div class="field">
+              <label for="receiver-phone">연락처</label>
+              <input id="receiver-phone" name="phone" type="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="20">
+              <p class="error" data-error="phone"></p>
+            </div>
+            <div class="field">
+              <label for="receiver-address">주소</label>
+              <input id="receiver-address" name="address" autocomplete="street-address" maxlength="100">
+              <p class="error" data-error="address"></p>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>포인트 사용</legend>
+            <div class="field">
+              <label for="use-point">사용할 포인트 <span class="hint" id="point-balance"></span></label>
+              <div class="inline">
+                <input id="use-point" name="usePoint" type="text" inputmode="numeric" value="0">
+                <button class="btn btn-line" type="button" data-action="use-all-point">모두 사용</button>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+        <aside class="summary" aria-label="주문 요약">
+          <h2>주문할 상품</h2>
+          <ul class="mini-items" id="checkout-items"></ul>
+          <dl id="checkout-total"></dl>
+          <button class="btn btn-main btn-wide" type="submit">체험 결제하기</button>
+          <p class="error" data-error="order" role="alert"></p>
+        </aside>
+      </form>
+    </section>
+
+    <!-- ===== 주문 완료 · 주문 상세 ===== -->
+    <section class="wrap page narrow" data-view="order" hidden>
+      <div id="order-content"></div>
+    </section>
+
+    <!-- ===== 로그인 ===== -->
+    <section class="wrap page form-page" data-view="login" hidden>
+      <h1 tabindex="-1">로그인</h1>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-email">이메일</label>
+          <input id="login-email" name="email" type="email" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="login-password">비밀번호</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password">
+        </div>
+        <p class="error" data-error="form" role="alert"></p>
+        <button class="btn btn-main btn-wide" type="submit">로그인</button>
+      </form>
+      <p class="switch">아직 회원이 아닌가요? <a class="text-link" id="to-signup" href="#/signup">회원가입</a></p>
+    </section>
+
+    <!-- ===== 회원가입 ===== -->
+    <section class="wrap page form-page" data-view="signup" hidden>
+      <h1 tabindex="-1">회원가입</h1>
+      <p class="notice">연습용 쇼핑몰이라 가입 정보가 지금 쓰는 브라우저에만 저장됩니다. 다른 곳에서 쓰는 비밀번호는 넣지 마세요.</p>
+      <form id="signup-form" novalidate>
+        <div class="field">
+          <label for="signup-name">이름</label>
+          <input id="signup-name" name="name" autocomplete="name" maxlength="20">
+          <p class="error" data-error="name"></p>
+        </div>
+        <div class="field">
+          <label for="signup-email">이메일</label>
+          <input id="signup-email" name="email" type="email" autocomplete="username" maxlength="80">
+          <p class="error" data-error="email"></p>
+        </div>
+        <div class="field">
+          <label for="signup-password">비밀번호 <span class="hint">8자 이상</span></label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password">
+          <p class="error" data-error="password"></p>
+        </div>
+        <div class="field">
+          <label for="signup-password2">비밀번호 확인</label>
+          <input id="signup-password2" name="password2" type="password" autocomplete="new-password">
+          <p class="error" data-error="password2"></p>
+        </div>
+        <p class="error" data-error="form" role="alert"></p>
+        <button class="btn btn-main btn-wide" type="submit">가입하기</button>
+      </form>
+      <p class="switch">이미 회원인가요? <a class="text-link" id="to-login" href="#/login">로그인</a></p>
+    </section>
+
+    <!-- ===== 마이페이지 ===== -->
+    <section class="wrap page" data-view="mypage" hidden>
+      <div id="mypage-content"></div>
+    </section>
+
+  </main>
+
+  <!-- ===== 꼬리말 ===== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <strong>찰리의초콜릿공장</strong>
+      <p>교육용으로 만든 체험 쇼핑몰입니다. 실제 결제와 배송은 하지 않습니다.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">이 쇼핑몰은 자바스크립트를 켜야 볼 수 있습니다.</p></noscript>
+
+  <script src="script.js"></script>
+</body>
+</html>
